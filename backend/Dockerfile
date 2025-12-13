@@ -1,35 +1,26 @@
-# Stage 1: Build dependencies
-FROM node:20-alpine AS deps
+FROM node:20-alpine AS builder
+
 WORKDIR /app
+
 COPY package*.json ./
-RUN npm ci --only=production
+RUN npm ci
 
-# Stage 2: Production image
-FROM node:20-alpine AS runner
+COPY . .
+
+# Stage 2: Production
+FROM node:20-alpine
+
 WORKDIR /app
 
-ENV NODE_ENV=production
+COPY --from=builder /app /app
 
-# Create a non-root user
-RUN addgroup -S nodejs && adduser -S nodejs -G nodejs
+# สร้าง logs dir
+RUN mkdir -p logs
 
-# Copy dependencies
-COPY --from=deps --chown=nodejs:nodejs /app/node_modules ./node_modules
-COPY --from=deps --chown=nodejs:nodejs /app/package*.json ./
-
-# Copy source code
-COPY --chown=nodejs:nodejs . .
-
-# Create logs directory with correct permissions
-RUN mkdir -p logs && chown -R nodejs:nodejs logs
-
-# Switch to non-root user
-USER nodejs
-
-# Healthcheck
+# Healthcheck (เพิ่มความซับซ้อน: เช็คว่า server พร้อม)
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD wget --quiet --tries=1 --spider http://localhost:3000/api/demo || exit 1
+  CMD wget --quiet --tries=1 --spider http://localhost:4000/api/demo || exit 1
 
-EXPOSE 3000
+EXPOSE 4000
 
-CMD ["node", "server.js"]
+CMD ["node", "service.js"]
