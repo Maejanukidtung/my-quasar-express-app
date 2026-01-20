@@ -11,7 +11,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // URL จะไปอยู่ใน prisma.config.ts แทน
+  // URL defined in prisma.config.ts
 }
 
 model Task {

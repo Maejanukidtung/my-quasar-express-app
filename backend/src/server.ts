@@ -20,7 +20,7 @@ app.use(morgan('dev'));
 app.use(express.json());
 
 // logs dir (ต่อยอดจาก Lab 1.2)
-const logsDir = path.join(__dirname, '../logs');
+const logsDir = path.join(process.cwd(), 'logs');
 if (!fs.existsSync(logsDir)) {
     fs.mkdirSync(logsDir, { recursive: true });
 }
