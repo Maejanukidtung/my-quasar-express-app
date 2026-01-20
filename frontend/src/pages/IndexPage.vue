@@ -1,8 +1,46 @@
-vue
 <template>
   <q-page padding>
-    <div class="text-h4 q-mb-md">Version Control + Docker Demo (Quasar)</div>
+    <div class="text-h4 q-mb-md">
+      Version Control + Docker Demo (Quasar)
+    </div>
 
+    <!-- ===== API DEMO ===== -->
+    <q-card class="q-mb-md">
+      <q-card-section class="row items-center justify-between">
+        <div>
+          <div class="text-h6">Backend API Demo</div>
+          <div class="text-caption text-grey-7">
+            Endpoint: {{ API_URL }}/api/demo
+          </div>
+        </div>
+
+        <q-btn
+          color="primary"
+          icon="play_arrow"
+          label="Call API"
+          :loading="loading"
+          @click="callApi"
+        />
+      </q-card-section>
+
+      <q-separator />
+
+      <q-card-section>
+        <q-banner
+          v-if="error"
+          class="bg-red-1 text-red-9 q-mb-sm"
+          dense
+        >
+          {{ error }}
+        </q-banner>
+
+        <pre class="text-monospace">
+{{ apiResult }}
+        </pre>
+      </q-card-section>
+    </q-card>
+
+    <!-- ===== GIT WORKFLOW ===== -->
     <q-card class="q-mb-md">
       <q-card-section>
         <div class="text-h6">Git Workflow (ตัวอย่างขั้นตอนทำงาน)</div>
@@ -20,6 +58,7 @@ vue
       </q-card-section>
     </q-card>
 
+    <!-- ===== DOCKER ===== -->
     <q-card>
       <q-card-section>
         <div class="text-h6">Docker Concepts (สรุปสั้น ๆ)</div>
@@ -37,45 +76,81 @@ vue
 </template>
 
 <script setup>
+import { ref } from 'vue'
+import axios from 'axios'
+import { Notify } from 'quasar'
+
+/* ================= API ================= */
+// ใช้ตามข้อสอบ (Vite / Docker / Compose)
+const API_URL =
+  import.meta.env.VITE_API_URL || 'http://localhost:3000'
+
+const loading = ref(false)
+const error = ref('')
+const apiResult = ref('ยังไม่ได้เรียก API')
+
+const callApi = async () => {
+  loading.value = true
+  error.value = ''
+  try {
+    const res = await axios.get(API_URL + '/api/demo')
+    apiResult.value = JSON.stringify(res.data, null, 2)
+    Notify.create({
+      type: 'positive',
+      message: 'เรียก API สำเร็จ',
+    })
+  } catch (err) {
+    console.error(err)
+    error.value = 'ไม่สามารถเรียก /api/demo ได้'
+    Notify.create({
+      type: 'negative',
+      message: 'API call failed',
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/* ================= CONTENT ================= */
 const gitSteps = [
   {
     title: 'แก้โค้ด Quasar ใน src/',
-    detail: 'เพิ่มหน้า / component ใหม่ เช่น IndexPage.vue, Layout ต่าง ๆ',
+    detail: 'เพิ่มหน้า / component ใหม่ เช่น IndexPage.vue',
   },
   {
     title: 'ตรวจสอบสถานะไฟล์',
-    detail: 'ใช้คำสั่ง `git status` ดูว่าไฟล์ไหนเปลี่ยนแปลงบ้าง',
+    detail: 'ใช้คำสั่ง `git status`',
   },
   {
     title: 'เพิ่มไฟล์เข้า staging',
-    detail: 'ใช้ `git add .` หรือ `git add src/pages/IndexPage.vue`',
+    detail: 'ใช้ `git add .`',
   },
   {
-    title: 'สร้าง commit พร้อมข้อความแบบ Conventional Commits',
-    detail: 'เช่น `feat: add Git workflow demo page`',
+    title: 'สร้าง commit',
+    detail: 'เช่น `feat: add quasar api demo page`',
   },
   {
     title: 'push ขึ้น GitHub',
-    detail: 'ใช้ `git push origin feature/quasar-demo` แล้วเปิด Pull Request',
+    detail: 'เช่น `git push origin feature/frontend-api-demo`',
   },
 ]
 
 const dockerItems = [
   {
     title: 'Image',
-    detail: 'แม่พิมพ์ของ container สร้างจาก Dockerfile เช่น image สำหรับ Quasar SPA',
+    detail: 'แม่พิมพ์ของ container สร้างจาก Dockerfile',
   },
   {
     title: 'Container',
-    detail: 'instance ของ image ที่กำลังรัน เช่น container ที่รัน Nginx เสิร์ฟไฟล์ของ Quasar',
+    detail: 'instance ของ image ที่กำลังรัน',
   },
   {
     title: 'Volume',
-    detail: 'ใช้เก็บข้อมูลถาวร เช่น log / ไฟล์ upload (frontend อาจไม่ใช้มากเท่า backend)',
+    detail: 'ใช้เก็บข้อมูลถาวร เช่น logs',
   },
   {
     title: 'Network',
-    detail: 'เชื่อม container ระหว่างกัน เช่น frontend คุยกับ backend ผ่าน network ของ Docker',
+    detail: 'เชื่อม frontend กับ backend ใน docker-compose',
   },
 ]
 </script>
